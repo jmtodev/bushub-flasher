@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Bushub Firmware Update oleh PT. JMTO.">
+  <title>Bushub Firmware Update — PT. JMTO</title>
+  <link rel="icon" href="assets/favicon.svg?v=26" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=26">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Bushub Firmware Update">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span class="brand-name">BUSHUB <span>FIRMWARE UPDATE</span></span>
+      </a>
+      <span class="top-caption">PT. JMTO</span>
+    </header>
+
+    <main class="main-content">
+      <div class="eyebrow">FIRMWARE TOOL</div>
+      <h1>Update firmware<br><span>Bushub.</span></h1>
+      <p class="intro">Gunakan tool ini untuk meng-install firmware resmi pada controller Bushub.</p>
+
+      <section class="update-card" aria-live="polite">
+        <div class="device-status">
+          <span class="status-indicator" id="statusIndicator"></span>
+          <div class="status-copy">
+            <strong id="deviceTitle">Menunggu Bushub</strong>
+            <span id="deviceSubtitle">Tekan tombol di bawah untuk memulai.</span>
+          </div>
+        </div>
+
+        <button class="action-button" id="startButton" type="button" disabled>
+          START BUSHUB <span aria-hidden="true">→</span>
+        </button>
+
+        <div class="progress-wrap" id="progressWrap" hidden>
+          <div class="progress-heading">
+            <span id="progressStage">Preparing update</span>
+            <strong id="progressPercent">0%</strong>
+          </div>
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+          <div class="progress-detail" id="progressDetail">Jangan cabut kabel USB selama proses berlangsung.</div>
+        </div>
+
+        <div class="card-footnote" id="compatibilityNote">Jangan matikan Bushub selama proses update.</div>
+      </section>
+
+      <div class="firmware-line">
+        <span class="firmware-check" id="firmwareStatus">Checking firmware…</span>
+        <span id="firmwareVersion">—</span>
+      </div>
+      <p class="browser-note">Gunakan Chrome atau Microsoft Edge melalui koneksi HTTPS.</p>
+    </main>
+
+    <footer class="footer"><span>© PT. JMTO</span><span>Bushub Firmware Update</span></footer>
+  </div>
+
+  <div class="internal-data" aria-hidden="true">
+    <span id="connectionPill"></span><span id="connectionLabel"></span>
+    <span id="targetPill"></span><span id="targetLabel"></span>
+    <span id="flashPill"></span><span id="flashLabel"></span>
+    <span id="firmwareMeta"></span><span id="firmwareDescription"></span>
+    <span id="releaseVersion"></span><span id="releaseName"></span><span id="releaseSize"></span><span id="releaseChecksum"></span>
+    <div id="checksList">
+      <div data-check="bootloader"><span class="check-symbol"></span><em></em></div>
+      <div data-check="flash"><span class="check-symbol"></span><em></em></div>
+      <div data-check="package"><span class="check-symbol"></span><em></em></div>
+      <div data-check="commands"><span class="check-symbol"></span><em></em></div>
+    </div>
+  </div>
+
+  <dialog id="guideDialog" class="modal guide-modal">
+    <div class="modal-eyebrow">DEVICE PREPARATION</div>
+    <h2>Enter Bootloader Mode</h2>
+    <p class="modal-intro">Ikuti langkah berikut untuk menyiapkan Bushub sebelum connect ke PC.</p>
+    <ol class="guide-steps">
+      <li><span>1</span><div><strong>Matikan Bushub</strong><small>Pastikan controller dalam keadaan mati.</small></div></li>
+      <li><span>2</span><div><strong>Pasang jumper BOOTLOADER</strong><small>Pasang jumper pada pin BOOTLOADER di board.</small></div></li>
+      <li><span>3</span><div><strong>Nyalakan Bushub</strong><small>Biarkan jumper BOOTLOADER tetap terpasang.</small></div></li>
+      <li><span>4</span><div><strong>Hubungkan USB ke PC</strong><small>Gunakan kabel USB data.</small></div></li>
+    </ol>
+    <div class="marking-notice">
+      Pastikan marking IC pada controller adalah <strong>STM32G431CBU6</strong>. Dengan menekan tombol <strong>CONNECT &amp; FLASH</strong>, Anda mengonfirmasi bahwa marking sudah diperiksa.
+    </div>
+    <p class="warning-copy">Proses ini akan menghapus flash dan meng-install firmware baru.</p>
+    <p class="guide-hint" id="guideHint">Pastikan semua langkah selesai sebelum menekan tombol.</p>
+    <div class="modal-actions">
+      <button class="secondary-button" id="cancelGuideButton" type="button">Batal</button>
+      <button class="primary-button" id="connectAndFlashButton" type="button" disabled>CONNECT &amp; FLASH</button>
+    </div>
+  </dialog>
+
+  <dialog id="finishDialog" class="modal result-modal">
+    <div class="result-icon success-icon">✓</div>
+    <div class="modal-eyebrow">FIRMWARE UPDATE COMPLETED</div>
+    <h2>Firmware berhasil di-install!</h2>
+    <p class="modal-intro">Firmware sudah di-install dan diverifikasi. Untuk menjalankan Bushub:</p>
+    <ol class="finish-steps">
+      <li>Matikan Bushub.</li>
+      <li>Lepaskan jumper BOOTLOADER.</li>
+      <li>Nyalakan kembali Bushub.</li>
+    </ol>
+    <button class="primary-button full-button" id="closeFinishButton" type="button">CLOSE</button>
+  </dialog>
+
+  <dialog id="errorDialog" class="modal result-modal">
+    <div class="result-icon error-icon">!</div>
+    <div class="modal-eyebrow">UPDATE FAILED</div>
+    <h2 id="errorTitle">Firmware update gagal</h2>
+    <p class="modal-intro" id="errorMessage">Periksa koneksi Bushub dan hubungi administrator JMTO.</p>
+    <button class="primary-button full-button" id="closeErrorButton" type="button">CLOSE</button>
+  </dialog>
+
+  <!-- data-cfasync harus berada sebelum src agar Cloudflare Rocket Loader mengabaikan modul WebUSB ini. -->
+  <script data-cfasync="false" type="module" src="assets/js/app.js?v=26"></script>
+</body>
+</html>

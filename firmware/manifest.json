@@ -1,0 +1,13 @@
+{
+  "device": "STM32G431CBU6",
+  "firmware": {
+    "version": "1.0.0",
+    "name": "Bushub G4 Firmware",
+    "description": "Initial Bushub G4 firmware release.",
+    "file": "stm32g431/bushub-g4.bin",
+    "format": "bin",
+    "flash_address": "0x08000000",
+    "size": 40120,
+    "sha256": "520616a3da82e67d098c3f6a3d63dab4de9571207b8da5a2fd45d02c3bb52152"
+  }
+}
