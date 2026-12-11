@@ -1,4 +1,4 @@
-import { Stm32Dfu, findDfuInterface } from './dfu.js?v=26';
+import { Stm32Dfu, findDfuInterface } from './dfu.js?v=27';
 
 const TARGET = {
   vid: 0x0483, pid: 0xDF11,
@@ -9,7 +9,7 @@ const TARGET = {
   pageBytes: 2048, transferBytes: 1024
 };
 
-const BUILD_ID = '0.2.6';
+const BUILD_ID = '0.2.7';
 const $ = id => document.getElementById(id);
 console.info(`[Bushub DFU] Build v${BUILD_ID}; transfer size ${TARGET.transferBytes} bytes.`);
 
@@ -314,4 +314,19 @@ if (navigator.usb) navigator.usb.addEventListener('disconnect', event => {
 });
 
 log(`Aplikasi v${BUILD_ID} dimuat. Transfer DFU ${TARGET.transferBytes} bytes.`);
+
+// Register offline support. The service worker precaches the complete app and
+// the firmware package; updates are checked whenever the page is opened online.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js', { scope: './', updateViaCache: 'none' })
+    .then(registration => {
+      log('Offline cache service worker registered.', 'success');
+      if (navigator.onLine) registration.update().catch(error => log(`Service worker update check: ${error.message}`));
+      window.addEventListener('online', () => {
+        registration.update().catch(error => log(`Service worker update check: ${error.message}`));
+      });
+    })
+    .catch(error => log(`Offline support registration failed: ${error.message}`, 'error'));
+}
+
 loadManifest();
